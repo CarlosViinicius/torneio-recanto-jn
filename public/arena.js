@@ -173,7 +173,7 @@
   // nome de cada jogador, flutuando acima da cabeça
   const tags = pl.map(p => { const c = document.createElement('canvas'); c.width = 384; c.height = 96; const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; const o = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); const k = p.s ? 1.3 : 1; o.scale.set(1.9 * k, .475 * k, 1); o.visible = false; o.renderOrder = 5; game.add(o); return { c, t, o, n: '' }; });
   function label(i, n) {
-    const q = tags[i]; if (q.n === n) return; q.n = n; q.o.visible = !!n; if (!n) return;
+    const q = tags[i]; if (q.n === n) return; q.n = n; q.o.visible = !!n && pl[i].g.visible; if (!n) return;
     const g = q.c.getContext('2d'); g.clearRect(0, 0, 384, 96); g.font = '800 46px Montserrat,"Arial Narrow",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     let s = n; while (g.measureText(s).width > 320 && s.length > 3) s = s.slice(0, -2) + '…';
     const w = g.measureText(s).width + 44; g.fillStyle = pl[i].s ? '#ffd84a' : '#56c8ff'; g.beginPath(); g.roundRect ? g.roundRect(192 - w / 2, 8, w, 76, 16) : g.rect(192 - w / 2, 8, w, 76); g.fill(); g.fillStyle = '#04202c'; g.fillText(s, 192, 49); q.t.needsUpdate = true;
@@ -203,7 +203,7 @@
       a.head.rotation.x = .12 + w * .25;
       a.RL[0].rotation.set(.42 + c * run * .75, 0, .16 * (1 - run)); a.LL[0].rotation.set(.42 - c * run * .75, 0, -.16 * (1 - run));
       a.RL[1].rotation.x = -.62 - Math.max(0, -c) * run * .9 + jump; a.LL[1].rotation.x = -.62 - Math.max(0, c) * run * .9 + jump;
-      a.R[0].rotation.set(.62 + w * 2.15, 0, .16 + w * .06); a.R[1].rotation.x = 1.25 - p.b * 1.1 - p.up * .35;
+      a.R[0].rotation.set(.62 + w * 2.15, 0, .16 + w * .06); a.R[1].rotation.set(1.25 - p.b * 1.1 - p.up * .35, 0, 0);
       a.L[0].rotation.set(.7 + p.up * 1.5 - c * run * .3, 0, -.2); a.L[1].rotation.x = 1.15 - p.up * .8;
       if (cel && cel.s === p.s) { // comemora o ponto
         const u = Math.abs(Math.sin(now * 7 + p.w)), k = cel.big ? 1 : .55;
@@ -226,6 +226,41 @@
     trail.forEach((s, i) => { const p = path[i], u = (i + 1) / trail.length; s.material.opacity = p ? u * .5 : 0; if (p) s.position.set(...p); s.scale.setScalar(.12 + u * .24); });
   }
 
+  /* ---------- espera: ninguém joga antes da hora ----------
+     1 = lista aberta, o pessoal vai chegando e sentando; 2 = duplas prontas, esperando começar; 3 = quadra vazia */
+  let esp = 0, gente = 0; const sala = new T.Group(); sala.visible = false; S.add(sala);
+  const LUG = [[-.95, 3.1], [.95, 3.1], [-2.65, 3.6], [2.65, 3.6]], aceno = [0, 0, 0, 0];
+  { const pau = cloth(0xf3ead8, .6), pano = [cloth(0xffc928), cloth(0x1b8fe8), cloth(0xff6b4a), cloth(0x18a37a)];
+    LUG.forEach(([x, z], i) => { const c = new T.Group();
+      box(.74, .05, .62, pano[i], 0, .37, .05, c); const e = box(.74, .05, .86, pano[i], 0, .72, -.42, c); if (e) e.rotation.x = 1.15;
+      for (const s of [-.4, .4]) { box(.05, .05, .95, pau, s, .36, -.02, c); box(.05, .38, .05, pau, s, .19, .38, c); box(.05, .38, .05, pau, s, .19, -.3, c); box(.06, .045, .6, pau, s, .62, .02, c); box(.045, .28, .045, pau, s, .49, .28, c); }
+      c.position.set(x, 0, z); c.rotation.y = -x * .09; sala.add(c); });
+    const cx = new T.Group(); box(.62, .4, .42, cloth(0xe5423a, .5), 0, .22, 0, cx); box(.66, .1, .46, cloth(0xffffff, .5), 0, .46, 0, cx); cx.position.set(0, 0, 3.75); cx.rotation.y = .18; sala.add(cx);
+    for (const [x, c] of [[-.13, 0x18a37a], [.1, 0xffc928]]) { const l = new T.Mesh(new T.CylinderGeometry(.05, .05, .17, 16), cloth(c, .3)); l.position.set(x, .6, .02); l.castShadow = true; cx.add(l); } }
+  function arruma() {
+    sala.visible = esp === 1; path = []; trail.forEach(s => { s.material.opacity = 0; }); dp.fill(-9); dg.attributes.position.needsUpdate = true; cel = null; ball.visible = esp < 3;
+    pl.forEach((p, i) => { p.b = p.up = p.v = 0; p.a.hand.visible = esp !== 1; p.g.visible = esp < 1 || esp === 2 || (esp === 1 && i < gente); tags[i].o.visible = p.g.visible && !!tags[i].n;
+      if (esp === 1) { p.g.position.set(LUG[i][0], 0, LUG[i][1] - .12); p.g.rotation.y = Math.PI - LUG[i][0] * .09; } else if (esp === 2) { p.g.position.set(p.h[0] * .8, 0, p.s ? -2.3 : 2.5); p.g.rotation.y = p.s ? Math.PI : 0; } });
+    if (esp === 1) ball.position.set(1.75, .12, 4.7); else if (esp === 2) ball.position.set(.2, .12, 1.4);
+    if (!esp) { wait = 0; start(); }
+  }
+  function espera(d, now) {
+    if (esp > 2) return;
+    pl.forEach((p, i) => { const a = p.a, t = now + p.w, s = Math.sin(t * 1.7);
+      if (esp === 1) {
+        aceno[i] = Math.max(0, aceno[i] - d); if (!calm && Math.random() < d * .05) aceno[i] = 2; const w = Math.min(1, aceno[i] * 2, 1), pe = Math.sin(t * 5) * (i % 2 ? .09 : 0);
+        a.body.position.y = .37; a.body.rotation.set(.3 + s * .015, 0, 0); a.head.rotation.set(-.22, Math.sin(t * .45) * .55, 0);
+        a.RL[0].rotation.set(1.25, 0, .07); a.LL[0].rotation.set(1.25, 0, -.07); a.RL[1].rotation.x = -1.2 + pe; a.LL[1].rotation.x = -1.2;
+        a.R[0].rotation.set(.35 + w * 2.2, 0, .2 + w * .25); a.R[1].rotation.set(1.05 - w * .7, 0, w * Math.sin(now * 9) * .5); a.L[0].rotation.set(.35, 0, -.2); a.L[1].rotation.x = 1.05;
+        tags[i].o.position.set(p.g.position.x, 2.2, p.g.position.z);
+      } else {
+        a.body.position.y = .88 + s * .008; a.body.rotation.set(-.03, 0, Math.sin(t * .6) * .035); a.head.rotation.set(-.08, Math.sin(t * .5) * .45, 0);
+        a.RL[0].rotation.set(.05, 0, .1); a.LL[0].rotation.set(.05, 0, -.1); a.RL[1].rotation.x = a.LL[1].rotation.x = -.09;
+        a.R[0].rotation.set(.12 + s * .04, 0, .2); a.R[1].rotation.set(.35, 0, 0); a.L[0].rotation.set(.08 - s * .04, 0, -.22); a.L[1].rotation.x = .3;
+        tags[i].o.position.set(p.g.position.x, 2.95, p.g.position.z);
+      } });
+  }
+
   /* ---------- câmera e laço ---------- */
   let W = 0, H = 0, raf = 0, last = 0, clock = 0, seen = true, mode = 'quadra', ang = 0, drag = null, mix = 0, lift = .14, shown = false, largo = false;
   const A = new T.Vector3(), B = new T.Vector3(), LA = new T.Vector3(), LB = new T.Vector3(), L = new T.Vector3();
@@ -245,7 +280,7 @@
     trophy.rotation.y = ang + .25 + (calm ? 0 : Math.sin(clock * .45) * .7);
   }
   let troca = 0;
-  function frame(d) { clock += d; if ((troca += d) > 5) { troca = 0; vi++; pinta(); } if (mode === 'quadra' || mix < .5) play(d, clock); shot(d); R.render(S, cam); if (!shown) { shown = true; cv.style.opacity = 1; } }
+  function frame(d) { clock += d; if ((troca += d) > 5) { troca = 0; vi++; pinta(); } if (mode === 'quadra' || mix < .5) esp ? espera(d, clock) : play(d, clock); shot(d); R.render(S, cam); if (!shown) { shown = true; cv.style.opacity = 1; } }
   // começa em 60 quadros; se o celular não acompanhar, cai para 30, depois baixa a nitidez e a sombra
   let nitidez = 1.75, soma = 0, quadros = 0, nivel = 0, vao = 10;
   function mede(ms) { soma += ms; if (++quadros < 50) return; const m = soma / quadros; soma = quadros = 0; if (vao === 10) { if (m > 24) vao = 30; return; } if (m > 46 && nivel < 3) { nivel++; if (nivel < 3) { nitidez = nivel === 1 ? 1.2 : .9; W = 0; size(); } else { sun.castShadow = false; S.traverse(o => { if (o.material) o.material.needsUpdate = true; }); } } }
@@ -278,6 +313,8 @@
   window.arena = {
     mount(el, cover, tela) { largo = !!tela; if (cover > 0) lift = largo ? -.1 : Math.min(.24, cover * .44); if (el && cv.parentNode !== el) el.append(cv); size(); },
     mode(m, ja) { mode = m; if (m === 'trofeu') pegaTrofeu(); if (ja) mix = m === 'trofeu' ? 1 : 0; cv.setAttribute('aria-label', m === 'trofeu' ? 'Troféu do torneio em 3D. Arraste para girar.' : 'Quadra de areia em uma tarde de sol, com uma troca de bolas'); if (calm) { mix = m === 'trofeu' ? 1 : 0; } kick(); },
+    espera(k, n = 0) { if (k === esp && n === gente) return; if (k === 1 && esp === 1) for (let i = gente; i < n; i++) aceno[i] = 3; esp = k; gente = n; arruma(); if (calm) frame(0); kick(); },
+    aceno(i) { aceno[i] = 3; },
     win(s) { want = s; vi = 0; troca = 0; },
     telao(l) { cenas = l; if (vi >= l.length) vi = 0; document.fonts.load('800 20px Montserrat').catch(() => {}).then(() => { pinta(); kick(); }); },
     names(l) { document.fonts.load('800 46px Montserrat').catch(() => {}).then(() => { l.forEach((n, i) => label(i, n || '')); kick(); }); },
