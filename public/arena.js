@@ -227,7 +227,7 @@
   }
 
   /* ---------- câmera e laço ---------- */
-  let W = 0, H = 0, raf = 0, last = 0, clock = 0, seen = true, mode = 'quadra', ang = 0, drag = null, mix = 0, lift = .14, shown = false;
+  let W = 0, H = 0, raf = 0, last = 0, clock = 0, seen = true, mode = 'quadra', ang = 0, drag = null, mix = 0, lift = .14, shown = false, largo = false;
   const A = new T.Vector3(), B = new T.Vector3(), LA = new T.Vector3(), LB = new T.Vector3(), L = new T.Vector3();
   const views = [[0, 0, 0], [-3.4, -1.1, -.8], [2.6, -.5, -.4], [0, 1.7, .6]], V = new T.Vector3(); let zoom = 0;
   function shot(d) {
@@ -240,7 +240,7 @@
     const k = mix * mix * (3 - 2 * mix);
     B.z += Math.max(0, lift - .15) * 26 * tall; cam.position.lerpVectors(A, B, k); L.lerpVectors(LA, LB, k); cam.lookAt(L);
     const hf = (34 + 8 * tall) * (1 - k) * (1 - zoom * .13) + 38 * k, vf = 2 * Math.atan(Math.tan(hf * Math.PI / 360) / Math.min(asp, 1.15)) * 180 / Math.PI;
-    cam.fov = Math.min(62, asp > 1.15 ? vf * .82 : vf); cam.setViewOffset(W, H, 0, H * lift, W, H);
+    cam.fov = Math.min(62, asp > 1.15 ? vf * .82 : vf); if (largo) cam.fov = Math.min(66, cam.fov * (1.24 + .12 * k) * Math.max(1, 1.25 / asp)); cam.setViewOffset(W, H, 0, H * lift * (largo ? 1 - k * 1.3 : 1), W, H);
     court.visible = game.visible = tel.visible = k < .5; trophy.visible = !!G.base && k >= .5;
     trophy.rotation.y = ang + .25 + (calm ? 0 : Math.sin(clock * .45) * .7);
   }
@@ -276,7 +276,7 @@
 
   cv.style.cssText = 'display:block;width:100%;height:100%;opacity:0;transition:opacity .6s;touch-action:pan-y';
   window.arena = {
-    mount(el, cover) { if (cover > 0) lift = Math.min(.24, cover * .44); if (el && cv.parentNode !== el) el.append(cv); size(); },
+    mount(el, cover, tela) { largo = !!tela; if (cover > 0) lift = largo ? -.1 : Math.min(.24, cover * .44); if (el && cv.parentNode !== el) el.append(cv); size(); },
     mode(m, ja) { mode = m; if (m === 'trofeu') pegaTrofeu(); if (ja) mix = m === 'trofeu' ? 1 : 0; cv.setAttribute('aria-label', m === 'trofeu' ? 'Troféu do torneio em 3D. Arraste para girar.' : 'Quadra de areia em uma tarde de sol, com uma troca de bolas'); if (calm) { mix = m === 'trofeu' ? 1 : 0; } kick(); },
     win(s) { want = s; vi = 0; troca = 0; },
     telao(l) { cenas = l; if (vi >= l.length) vi = 0; document.fonts.load('800 20px Montserrat').catch(() => {}).then(() => { pinta(); kick(); }); },

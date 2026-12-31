@@ -69,6 +69,24 @@ dialog{border:0;border-radius:6px;background:var(--dk);color:var(--ink);width:mi
 .fx{position:absolute;right:16px;top:20px;width:46px;height:46px;padding:0;border-radius:50%;background:rgb(var(--g));display:grid;place-items:center}.fx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .im img{background:#14181d;border-radius:10px;padding:6px 8px}
+/* computador */
+@media (min-width:960px){
+body{padding-bottom:48px;font-size:16px}.w{max-width:1360px;padding:0 32px}
+header,header.v{position:sticky;top:0;background:var(--dk);border-bottom:1px solid var(--line);z-index:6}header.v::before{display:none}header .w{min-height:72px;justify-content:flex-start;gap:14px}h1{font-size:19px;font-weight:800}#st,header.v #st{font-size:13px;font-weight:700;color:var(--soft);background:var(--bg);border-radius:8px;padding:5px 11px}
+nav{inset:0 max(32px,calc(50vw - 648px)) auto auto;z-index:7;background:none;padding:0}nav div{max-width:none;gap:4px;grid-auto-columns:auto}nav button{min-height:72px;padding:0 15px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}nav svg{margin:0;width:19px;height:19px}nav button:hover{color:var(--ink)}nav [aria-current]{box-shadow:inset 0 -3px 0 var(--ac)}
+#v{padding-top:28px}#v>h2:first-child,#v>.tb:first-child,#v>.me:first-child,.la>:first-child{margin-top:0}h2{font-size:24px;margin:36px 0 16px}
+#v.t-jogos{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,31vw,430px);gap:28px;align-items:start}
+.q{position:sticky;top:100px;margin:0;height:max(520px,calc(100vh - 128px));border-radius:20px;display:flex;flex-direction:column;background:var(--dk);box-shadow:0 14px 34px -22px rgb(12 16 20/.5)}#ct{position:relative;inset:auto;flex:1;min-height:0;background:url(arena.jpg) center 30%/cover}
+.hd{position:static;background:var(--dk);padding:8px 24px 20px}.hd .w{max-width:none;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:32px}.inf,.hd .go{grid-column:1/-1}.ln{min-height:62px}.ln+.ln{border-top:1px solid var(--line)}.ln span{font-size:20px}.ln .num{font-size:40px;min-width:52px}.hd .go{margin-top:10px;min-height:52px}.gm{top:30%}.gm b{font-size:56px}
+.me{border-radius:14px;padding:18px 20px}.me h3{font-size:18px}.me p{font-size:15px;margin-top:3px}.la .tb{margin-top:22px}.la .tb:first-child{margin-top:-8px}
+.gs{gap:24px!important;margin-top:24px;grid-template-columns:repeat(auto-fit,minmax(420px,1fr))!important}.tl li{font-size:16px}
+.dp{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}.dp .no{font-size:19px;padding:16px}.dp .tp{padding:11px 16px}.t-insc .g2{grid-template-columns:repeat(4,1fr)}.t-insc .g2 li{padding:16px 0;font-size:17px}
+.br{zoom:1.7}.sc{margin-top:28px}
+#v.t-regras{columns:2;column-gap:56px}.t-regras>h2:nth-of-type(2){break-before:column;margin-top:0}.t-regras .rs,.t-regras .fo{break-inside:avoid}.t-regras .fo p{font-size:15px}
+#v.t-painel{max-width:900px}.t-painel .ps{display:grid;grid-template-columns:1fr 400px;gap:20px;align-items:center}.t-painel .dw{bottom:20px}.du{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+#ola{align-items:center;background:rgb(12 16 20/.45)}#fo{max-width:460px;border-radius:24px;padding:36px;animation:pop .3s}#to{bottom:24px}
+button:hover:not(:disabled):not([aria-pressed]):not(nav button){filter:brightness(.96)}
+}
 </style>
 </head>
 <body>
@@ -263,11 +281,13 @@ function tres(){
   if(s.phase==='insc')a.telao([{t:'QUEM VAI JOGAR',g:s.players.length?pl(s.players.length,'JOGADOR','JOGADORES'):'LISTA ABERTA'},{t:'BEACH TENNIS',g:'RECANTO JN'}]);
   else if(fim())a.telao([{t:'CAMPEÕES',cor:'#7dff9b',g:N(c.sa>c.sb?c.a:c.b)}]);
   else{const n=prx(),u=s.matches.filter(m=>m.done).at(-1);a.telao([...(vv?[{t:'AO VIVO',cor:'#ff5b4d',r:U(c.st),a:N(c.a),b:N(c.b),sa:c.sa,sb:c.sb}]:[]),...(n?[{t:'A SEGUIR',r:U(n.st),a:N(n.a),b:N(n.b)}]:[]),...(u?[{t:'RESULTADO',cor:'#7dff9b',r:U(u.st),a:N(u.a),b:N(u.b),sa:u.sa,sb:u.sb}]:[])])}
-  if(e){a.mount(e,Math.max(.05,(e.parentNode.querySelector('.hd').offsetHeight-58)/e.offsetHeight));a.mode(trofeu()?'trofeu':'quadra');a.names(c&&c.a&&c.b?[...q('a'),...q('b')]:['','','',''])}
+  if(e){a.mount(e,Math.max(.05,(e.parentNode.querySelector('.hd').offsetHeight-58)/e.offsetHeight),innerWidth>=960);a.mode(trofeu()?'trofeu':'quadra');a.names(c&&c.a&&c.b?[...q('a'),...q('b')]:['','','',''])}
 }
 function render(topo){
   const x=$('sc')?.scrollLeft;
-  $('v').innerHTML=V[ui.tab]();$('hh').className=ui.tab==='jogos'?'v':'';$('st').textContent=parent===window&&!on?'Conectando':ui.adm?'Organizador':s.phase==='insc'?'Lista aberta':fim()?'Finalizado':cur()?'Ao vivo':s.matches.some(m=>m.done)?'Intervalo':'Duplas sorteadas';
+  $('v').innerHTML=V[ui.tab]();$('v').className='w t-'+ui.tab;
+  const qd=$('v').querySelector('.q');if(qd){const l=document.createElement('div');l.className='la';while(qd.nextSibling)l.append(qd.nextSibling);$('v').append(l)} // no computador, o que não é quadra vira coluna ao lado
+  $('hh').className=ui.tab==='jogos'?'v':'';$('st').textContent=parent===window&&!on?'Conectando':ui.adm?'Organizador':s.phase==='insc'?'Lista aberta':fim()?'Finalizado':cur()?'Ao vivo':s.matches.some(m=>m.done)?'Intervalo':'Duplas sorteadas';
   $('nv').innerHTML=TABS.filter(t=>ui.adm||t[0]!=='painel').map(([i,n,d])=>`<button data-a="tab" data-t="${i}" ${ui.tab===i?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${i==='insc'&&s.phase==='insc'?'Jogadores':n}</button>`).join('');
   const d=$('pc');if(ui.edit){const m=s.matches.find(m=>m.id===ui.edit.id);d.innerHTML=`<h3>Jogo ${m.n}, ${m.st}</h3>${linha(m,'a','b',ui.edit)}${linha(m,'b','a',ui.edit)}<div class="r"><button class="f" data-a="edno">Cancelar</button><button class="f go" data-a="edok" ${ui.edit.sa!==ui.edit.sb?'':'disabled'}>Salvar</button></div>`;if(!d.open)d.showModal()}else if(d.open)d.close();
   const c=$('sc');if(c){const n=c.querySelector('.now');c.scrollLeft=x!=null&&!topo?x:n?n.offsetLeft-40:0}
@@ -350,7 +370,7 @@ const SIM=parent!==window; // dentro da simulação
 if(!s||!s.players||s.ex||s.v!==4)s=SIM?{...exemplo(),img:s?.img}:vazio();s={...vazio(),...s,v:4};
 render();porta();liga().then(()=>{if(SIM&&!on)parent.postMessage({jn:2},'*');else primeira()});
 // o 3D só carrega depois que a página já apareceu
-const leve=()=>{for(const u of['three.min.js','arena.js']){const t=document.createElement('script');t.src=u;t.async=false;document.body.append(t)}};
+const leve=()=>{for(const u of['three.min.js','arena.js?v=2']){const t=document.createElement('script');t.src=u;t.async=false;document.body.append(t)}};
 requestAnimationFrame(()=>setTimeout(leve,60));
 window.__t={draw,build,resolve,table,plano,grupos,passando};
 }
