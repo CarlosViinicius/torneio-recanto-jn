@@ -1,0 +1,7 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "regions": ["gru1"],
+  "headers": [{ "source": "/(.*)\\.(js|json|webp|woff2|jpg)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] }]
+}
