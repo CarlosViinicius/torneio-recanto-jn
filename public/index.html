@@ -10,7 +10,7 @@
 <meta property="og:title" content="Torneio do Recanto JN">
 <meta property="og:description" content="Beach tennis em família. Coloque seu nome, veja sua dupla e acompanhe os jogos.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://torneio-recanto-jn.vercel.app/arena.jpg?v=5">
+<meta property="og:image" content="https://torneio-jn.vercel.app/arena.jpg?v=5">
 <link rel="icon" href="r1.svg">
 <style>
 @font-face{font-family:Montserrat;src:url(montserrat.woff2) format("woff2");font-weight:100 900;font-display:swap}@font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -195,7 +195,7 @@ function situacao(i){
 }
 function vez(){
   const p=eu(),C=(h,t,b='')=>`<div class="me"><div class="f"><h3>${h}</h3><p>${t}</p></div>${b}</div>`;
-  if(!p)return ui.adm||(ui.tab==='jogos'&&LS.g('-vis'))?'':C(s.phase==='insc'?'Quer jogar?':'Está no torneio?',s.phase==='insc'?'Coloque seu nome na lista.':'Veja quando você joga.','<button class="go" data-a="trocar">Pôr meu nome</button>');
+  if(!p)return ui.adm||(s.phase!=='insc'&&ui.tab==='jogos'&&LS.g('-vis'))?'':C(s.phase==='insc'?'Quer jogar?':'Está no torneio?',s.phase==='insc'?'Coloque seu nome na lista.':'Veja quando você joga.','<button class="go" data-a="trocar">Pôr meu nome</button>');
   if(s.phase==='insc')return C(E(p.n)+', você está na lista','Sua dupla aparece aqui depois do sorteio.');
   const t=meu();if(!t)return C(E(p.n),'Você entrou depois do sorteio. Fale com o organizador.');
   const c=cur(),p1=prx(),q=[p1,...s.matches.filter(m=>!m.done&&m!==c&&m!==p1)].filter(Boolean),joga=m=>m&&(m.a===t.id||m.b===t.id),st=situacao(t.id),par='Sua dupla: '+t.p.filter(n=>n!==p.n).map(E).join(' e '),adv=m=>`Contra ${m.a===t.id?side(m,'b'):side(m,'a')}. ${par}`;
